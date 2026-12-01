@@ -26,10 +26,10 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#architecture">Architecture</a>
-        <a href="#case-studies">Case Studies</a>
-        <a href="#packages">Packages</a>
-        <a href="#background">Background</a>
+        <a href="#architecture" data-nav="architecture">Architecture</a>
+        <a href="#case-studies" data-nav="case-studies">Case Studies</a>
+        <a href="#packages" data-nav="packages">Packages</a>
+        <a href="#background" data-nav="background">Background</a>
       </nav>
 
       <div class="header-actions">
@@ -48,11 +48,18 @@
             <span>ACCEPTING 2 US/EU CLIENTS &middot; UTC+8 ASYNC</span>
           </div>
 
-          <h1>Production AI agents with verifier gates — not fragile prompt chains.</h1>
+          <h1>Production AI agents with <em>verifier gates</em> — not fragile prompt chains.</h1>
 
           <p class="hero-lead">
-            Former <strong>IBM Silicon Valley</strong> Product Owner (US B.S. CS + MBA). Previously built a <strong>$2M+/mo</strong> cross-border e-commerce platform at NinjaVan, then led AI engineering for a <strong>$140M+</strong> consumer electronics brand — shipping deterministic workflows that protect revenue and cut LLM spend.
+            I engineer deterministic e-commerce support, document, and ad-ops automation that enforces policy ceilings, protects margins, and cuts LLM inference spend before any write action runs.
           </p>
+
+          <ul class="pedigree-strip" aria-label="Executive credentials">
+            <li><strong>IBM</strong> Silicon Valley PO</li>
+            <li><strong>NinjaVan</strong> $2M+/mo GMV</li>
+            <li><strong>$140M+</strong> Brand GM of AI</li>
+            <li><strong>US CS + MBA</strong></li>
+          </ul>
 
           <div class="hero-cta-row">
             <a class="btn btn-primary btn-lg" href="https://veriflow-agent-demo.vercel.app" target="_blank" rel="noopener">
@@ -67,7 +74,7 @@
           <div class="hero-sublinks">
             <a href="./Feng_Chen_AI_Engineer_Resume.pdf" target="_blank" rel="noopener">
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M3 13H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M3 13H13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
               <span>Download 1-Page Resume (PDF)</span>
             </a>
@@ -79,15 +86,39 @@
         </div>
 
         <aside class="video-panel" aria-label="60-second architecture introduction video">
-          <div class="video-frame">
-            <iframe
-              src="https://www.youtube.com/embed/eaxt0Kyn3Ss?rel=0"
-              title="Meet Feng Chen — Production AI Agent &amp; Verifier Architecture"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen>
-            </iframe>
+          <div class="video-frame" id="video-slot">
+            <button type="button" class="video-facade" id="video-facade" aria-label="Play 60-second introduction video from Feng Chen">
+              <div class="facade-grid-bg" aria-hidden="true"></div>
+              <div class="facade-top-bar">
+                <span class="facade-badge">VERIFLOW TRACE &middot; LIVE ARCH</span>
+                <span class="facade-pass">PASS 95.4%</span>
+              </div>
+
+              <div class="facade-flow" aria-hidden="true">
+                <span class="flow-node">INTENT</span>
+                <span class="flow-sep">&rarr;</span>
+                <span class="flow-node">SCHEMA</span>
+                <span class="flow-sep">&rarr;</span>
+                <span class="flow-node flow-node-pass">VERIFIER</span>
+                <span class="flow-sep">&rarr;</span>
+                <span class="flow-node">APPROVE</span>
+              </div>
+
+              <div class="facade-play-cta">
+                <span class="play-circle" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M6 4.25L14 9L6 13.75V4.25Z" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="play-label">Watch 60-sec Intro &middot; 0:59</span>
+              </div>
+
+              <div class="facade-bottom">
+                <span>Feng Chen &middot; Ex-IBM Silicon Valley PO &middot; $140M+ Brand GM of AI</span>
+              </div>
+            </button>
           </div>
+
           <div class="video-caption">
             <span class="mono-tag">60-SEC INTRO</span>
             <span class="caption-text">Loop + Verifier architecture walkthrough &amp; production numbers</span>
@@ -120,9 +151,9 @@
       </div>
     </section>
 
-    <section id="architecture" class="section">
+    <section id="architecture" class="section blueprint-band">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head blueprint-head">
           <h2>The Loop + Verifier Engineering Standard</h2>
           <p class="section-desc">
             Most AI demos break in production because the LLM directly triggers refunds, edits CRM tables, or invents shipping policies. Every system I ship isolates model reasoning behind deterministic validation and human approval.
@@ -131,30 +162,66 @@
 
         <ol class="pipeline-grid">
           <li class="pipeline-step">
-            <span class="step-index">01</span>
+            <div class="step-top">
+              <span class="step-index">01</span>
+              <span class="step-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
             <h3>Strict JSON Schema</h3>
-            <p>Incoming emails, tickets, invoices, and webhook payloads are parsed into typed schemas — zero free-form tool execution.</p>
+            <p>Incoming emails, tickets, invoices, and webhooks are parsed into typed schemas — zero free-form tool execution.</p>
           </li>
           <li class="pipeline-step">
-            <span class="step-index">02</span>
+            <div class="step-top">
+              <span class="step-index">02</span>
+              <span class="step-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
             <h3>Live API &amp; MCP Gateway</h3>
             <p>Structured read-only lookups fetch real order status, tracking, inventory, and invoice records from Shopify, QuickBooks, or Postgres.</p>
           </li>
           <li class="pipeline-step">
-            <span class="step-index">03</span>
+            <div class="step-top">
+              <span class="step-index">03</span>
+              <span class="step-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
             <h3>Independent Verifier Gate</h3>
             <p>Deterministic Python/TypeScript rules enforce refund ceilings, SKU existence, idempotency keys, and policy compliance before any write.</p>
           </li>
           <li class="pipeline-step">
-            <span class="step-index">04</span>
+            <div class="step-top">
+              <span class="step-index">04</span>
+              <span class="step-check" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
             <h3>1-Click Approval &amp; Audit Log</h3>
             <p>Flagged exceptions queue in an operator console for one-click approve/edit, feeding real diffs back into prompt and eval regression suites.</p>
           </li>
         </ol>
+
+        <div class="trace-strip" aria-label="Example deterministic policy gate payload">
+          <div class="trace-label">
+            <span class="trace-dot" aria-hidden="true"></span>
+            <span>GATE TRACE</span>
+          </div>
+          <pre class="trace-code"><code>{ "intent": "warranty_replace", "order_verified": true, "refund_cap": "&lt;= $150", "verifier": "PASS", "action": "QUEUE_1CLICK_APPROVAL" }</code></pre>
+        </div>
       </div>
     </section>
 
-    <section id="case-studies" class="section section-alt">
+    <section id="case-studies" class="section">
       <div class="container">
         <div class="section-head">
           <h2>Sanitized Production Case Studies</h2>
@@ -166,7 +233,7 @@
         <article class="case-featured">
           <div class="case-featured-main">
             <div class="case-meta-row">
-              <span class="case-pill case-pill-verified">LIVE INTERACTIVE REFERENCE AVAILABLE</span>
+              <span class="case-pill-verified">LIVE INTERACTIVE REFERENCE</span>
               <span class="case-stack-tag">Next.js &middot; TypeScript &middot; Python &middot; Shopify / Helpdesk APIs</span>
             </div>
             <h3>Multi-Agent Customer Support &amp; Ops Platform</h3>
@@ -198,6 +265,7 @@
         <div class="case-secondary-grid">
           <article class="case-card">
             <div class="case-meta-row">
+              <span class="case-pill-subtle">+20% AD EFFICIENCY</span>
               <span class="case-stack-tag">Meta &middot; TikTok &middot; Google Ads &middot; ERP</span>
             </div>
             <h3>Automated Ad Ops &amp; Margin Protection Agent</h3>
@@ -213,6 +281,7 @@
 
           <article class="case-card">
             <div class="case-meta-row">
+              <span class="case-pill-subtle">3X THROUGHPUT &middot; 100% FIDELITY</span>
               <span class="case-stack-tag">VLM Pixel Verifier &middot; Creative Automation</span>
             </div>
             <h3>Zero-Distortion AI Product Creative Pipeline</h3>
@@ -229,7 +298,7 @@
       </div>
     </section>
 
-    <section id="packages" class="section">
+    <section id="packages" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <h2>Fixed-Price Sprints &amp; Direct Contracts</h2>
@@ -241,32 +310,50 @@
         <div class="packages-grid">
           <div class="package-card">
             <div class="pkg-top">
-              <span class="pkg-tier">STARTER SPRINT</span>
+              <span class="pkg-tier">STARTER</span>
               <span class="pkg-timeline">3-Day Delivery</span>
             </div>
             <div class="pkg-price">$799</div>
             <h3>Working AI Agent Prototype &amp; Blueprint</h3>
             <p class="pkg-summary">Ideal for validating ROI on one workflow before committing to a full production rollout.</p>
             <ul class="pkg-features">
-              <li>1 core workflow mapped (support, document extraction, or lead triage)</li>
-              <li>Clickable working prototype deployed on Vercel or n8n</li>
-              <li>Exact JSON schema, token cost estimate, and 60-sec walkthrough</li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>1 core workflow mapped (support, document extraction, or lead triage)</span>
+              </li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Clickable working prototype deployed on Vercel or n8n</span>
+              </li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Exact JSON schema, token cost estimate, and 60-sec walkthrough</span>
+              </li>
             </ul>
             <a class="btn btn-secondary btn-block" href="#contact">Book Starter Sprint</a>
           </div>
 
           <div class="package-card package-featured">
             <div class="pkg-top">
-              <span class="pkg-tier pkg-tier-accent">CORE &middot; MOST POPULAR</span>
+              <span class="pkg-tier pkg-tier-accent">MOST POPULAR</span>
               <span class="pkg-timeline">7-Day Delivery</span>
             </div>
             <div class="pkg-price">$1,999</div>
             <h3>Production AI Agent with Verifier Gate</h3>
             <p class="pkg-summary">End-to-end reliable automation built with schema checks, idempotency, and human approval.</p>
             <ul class="pkg-features">
-              <li>Full production agent (Support Triage, PDF-to-QuickBooks/CRM, or Ops)</li>
-              <li>Deterministic validation + hard spend/refund cap guardrails</li>
-              <li>Live API/webhook integration, eval harness, and full GitHub handoff</li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Full production agent (Support Triage, PDF-to-QuickBooks/CRM, or Ops)</span>
+              </li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Deterministic validation + hard spend/refund cap guardrails</span>
+              </li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Live API/webhook integration, eval harness, and full GitHub handoff</span>
+              </li>
             </ul>
             <a class="btn btn-primary btn-block" href="#contact">Start Core Build</a>
           </div>
@@ -280,9 +367,18 @@
             <h3>E-Commerce AI Support &amp; Ops Suite</h3>
             <p class="pkg-summary">Built for Shopify &amp; DTC brands automating WISMO, troubleshooting, and approval workflows.</p>
             <ul class="pkg-features">
-              <li>Shopify + Helpdesk (Gorgias / Zendesk / Email) production integration</li>
-              <li>1-click operator approval console with diff logging &amp; spend monitoring</li>
-              <li>14 days of post-launch prompt/threshold tuning included</li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Shopify + Helpdesk (Gorgias / Zendesk / Email) production integration</span>
+              </li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>1-click operator approval console with diff logging &amp; spend monitoring</span>
+              </li>
+              <li>
+                <svg class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>14 days of post-launch prompt/threshold tuning included</span>
+              </li>
             </ul>
             <a class="btn btn-secondary btn-block" href="#contact">Scope Growth Suite</a>
           </div>
@@ -295,7 +391,7 @@
       </div>
     </section>
 
-    <section id="background" class="section section-alt">
+    <section id="background" class="section">
       <div class="container background-grid">
         <div>
           <div class="section-head compact">
@@ -378,7 +474,7 @@
           <div class="contact-actions">
             <div class="email-copy-box">
               <code id="email-address">stevechen2320gd@gmail.com</code>
-              <button type="button" id="copy-email-btn" class="btn btn-secondary">
+              <button type="button" id="copy-email-btn" class="btn btn-dark-ghost">
                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
                   <path d="M10.5 5.5V4C10.5 3.17157 9.82843 2.5 9 2.5H4C3.17157 2.5 2.5 3.17157 2.5 4V9C2.5 9.82843 3.17157 10.5 4 10.5H5.5" stroke="currentColor" stroke-width="1.5"/>
@@ -391,10 +487,10 @@
               <a class="btn btn-primary btn-lg" href="mailto:stevechen2320gd@gmail.com?subject=AI%20Workflow%20Scope%20%E2%80%94%20Fixed%20Quote%20Request">
                 <span>Email Scope</span>
               </a>
-              <a class="btn btn-secondary btn-lg" href="https://www.upwork.com/freelancers/~01795185e8ebf8eb0c" target="_blank" rel="noopener">
+              <a class="btn btn-dark-outline btn-lg" href="https://www.upwork.com/freelancers/~01795185e8ebf8eb0c" target="_blank" rel="noopener">
                 <span>Upwork</span>
               </a>
-              <a class="btn btn-ghost btn-lg" href="./Feng_Chen_AI_Engineer_Resume.pdf" target="_blank" rel="noopener">
+              <a class="btn btn-dark-outline btn-lg" href="./Feng_Chen_AI_Engineer_Resume.pdf" target="_blank" rel="noopener">
                 <span>Resume PDF</span>
               </a>
             </div>
