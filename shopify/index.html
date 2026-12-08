@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feng Chen — Shopify Functions, Checkout &amp; Backend Engineering</title>
+  <meta name="description" content="Shopify Backend, Custom Apps, Subscriptions &amp; API Integration Specialist for US/UK/AU DTC brands and boutique Shopify agencies." />
+  <meta property="og:title" content="Feng Chen — Shopify Functions, Checkout &amp; Backend Engineering" />
+  <meta property="og:description" content="Shopify Functions (Wasm), Checkout Extensibility, native Selling Plans, idempotent webhooks, and white-label engineering for DTC brands &amp; boutique agencies." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://stevechen2320gd.github.io/shopify/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-alt: #f2f4f7;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111318;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #146c43;
+      --accent-hover: #0f5132;
+      --accent-soft: #ecfdf3;
+      --accent-border: #bbf7d0;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.06);
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--text);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-text strong {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #232730;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface);
+      border-color: #9ca3af;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-lg {
+      padding: 11px 18px;
+      font-size: 14px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 44px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #fafbfc 0%, #ffffff 100%);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 20px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4.4vw, 46px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      max-width: 840px;
+    }
+
+    .hero-sub {
+      margin: 0 0 26px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 760px;
+    }
+
+    .hero-sub strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+    }
+
+    .hero-links a {
+      color: var(--text-secondary);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 1px;
+    }
+
+    .hero-links a:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    /* Verified Telemetry Strip */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .telemetry-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .telemetry-value {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .telemetry-label {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .telemetry-label .inline-code {
+      font-size: 11px;
+    }
+
+    .telemetry-label .code-func {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      overflow-wrap: normal;
+      word-break: normal;
+      max-width: 100%;
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-alt {
+      background: var(--surface);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 0 0 32px;
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      max-width: 760px;
+      line-height: 1.65;
+    }
+
+    /* SubGuard Case Study Media Showcase */
+    .media-showcase {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+      align-items: stretch;
+    }
+
+    .media-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+      font-size: 12px;
+    }
+
+    .media-badge {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .media-sub {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f1117;
+      overflow: hidden;
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .yt-facade {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: #0f1117;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .yt-facade-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.76);
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .yt-facade:hover .yt-facade-poster {
+      transform: scale(1.02);
+      filter: brightness(0.84);
+    }
+
+    .yt-facade-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(15, 17, 23, 0.22) 0%, rgba(15, 17, 23, 0.52) 100%);
+    }
+
+    .yt-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(17, 19, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .yt-facade:hover .yt-play-btn {
+      background: var(--accent);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: scale(1.03);
+    }
+
+    .yt-play-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #111318;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .yt-meta-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #e5e7eb;
+      background: rgba(17, 19, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .gif-wrap {
+      flex: 1;
+      background: #0f1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .gif-wrap img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    .media-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .media-foot a {
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .media-foot a:hover {
+      text-decoration: underline;
+    }
+
+    /* Engineering Facts Grid */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .fact-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+    }
+
+    .fact-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .fact-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fact-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .inline-code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .honesty-note {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 36px;
+    }
+
+    .honesty-note strong {
+      font-weight: 700;
+    }
+
+    /* Proof Gallery */
+    .gallery-title {
+      margin: 0 0 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .proof-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .proof-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .proof-card {
+      margin: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .proof-img-box {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      cursor: zoom-in;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .proof-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      transition: transform 0.2s ease;
+    }
+
+    .proof-img-box:hover img {
+      transform: scale(1.02);
+    }
+
+    .proof-card figcaption {
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .proof-card figcaption strong {
+      display: block;
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .pill-inline {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .pill-green {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .pill-amber {
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    /* Case Study #2 — VeriFlow */
+    .veriflow-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .veriflow-card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .veriflow-card p {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .veriflow-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .gate-box {
+      background: #0f1117;
+      color: #e5e7eb;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .gate-box-head {
+      color: #86efac;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gate-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* 4 Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .pillar-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pillar-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .pillar-card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pillar-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Contact */
+    .contact-card {
+      background: #111318;
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 36px 36px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .contact-card h2 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 2.8vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .contact-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .contact-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .email-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .email-bar code {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .btn-copy:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .contact-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: #111318;
+    }
+
+    .btn-light:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-dark-outline {
+      background: transparent;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-dark-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 28px 0 36px;
+      background: #ffffff;
+    }
+
+    .credibility-line {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: 1100px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lightbox-close {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .lightbox img {
+      width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      background: #f9fafb;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .nav-links {
+        display: none;
+      }
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .media-showcase,
+      .veriflow-card,
+      .contact-card {
+        grid-template-columns: 1fr;
+      }
+      .proof-trio {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+      .header-inner {
+        height: 60px;
+      }
+      .header-actions .btn-ghost {
+        display: none;
+      }
+      .hero {
+        padding: 36px 0 32px;
+      }
+      .status-pill {
+        font-size: 10.5px;
+        line-height: 1.4;
+      }
+      .hero-sub {
+        font-size: 15.5px;
+      }
+      .telemetry-grid,
+      .facts-grid,
+      .proof-compare,
+      .proof-trio,
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .section {
+        padding: 44px 0;
+      }
+      .veriflow-card,
+      .contact-card {
+        padding: 22px 18px;
+      }
+      .btn-lg {
+        width: 100%;
+      }
+      .contact-btn-row .btn {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Feng Chen Shopify Engineering Portfolio">
+        <span class="brand-mark" aria-hidden="true">FC</span>
+        <span class="brand-text">
+          <strong>Feng Chen</strong>
+          <span>Shopify Backend &amp; Functions</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#subguard">SubGuard Case Study</a>
+        <a href="#veriflow">VeriFlow Guardrails</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="../Feng_Chen_AI_Engineer_Resume.pdf" target="_blank" rel="noopener">Resume PDF</a>
+        <a class="btn btn-primary" href="#contact">Send Scope</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>SHOPIFY BACKEND &amp; AGENCY OVERFLOW &middot; US / UK / AU &middot; UTC+8 ASYNC</span>
+        </div>
+
+        <h1>Feng Chen &mdash; Shopify Functions, Checkout &amp; Backend Engineering</h1>
+
+        <p class="hero-sub">
+          <strong>Shopify Backend, Custom Apps, Subscriptions &amp; API Integration Specialist.</strong> I build native WebAssembly Shopify Functions, zero-conflict Selling Plan flows, idempotent webhook pipelines, and white-label engineering sprints for DTC brands and boutique Shopify agencies.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-accent btn-lg" href="#subguard">Watch 45s Native Checkout Demo</a>
+          <a class="btn btn-secondary btn-lg" href="#contact">Request Fixed-Scope Sprint</a>
+        </div>
+
+        <div class="hero-links">
+          <a href="https://youtu.be/DHrL_wj36Is" target="_blank" rel="noopener">YouTube Demo (45s) &nearr;</a>
+          <a href="../Feng_Chen_AI_Engineer_Resume.pdf" target="_blank" rel="noopener">1-Page Resume (PDF) &nearr;</a>
+          <a href="https://github.com/stevechen2320gd/veriflow-agent-demo" target="_blank" rel="noopener">GitHub &nearr;</a>
+          <a href="../">AI Systems Portfolio &nearr;</a>
+        </div>
+
+        <div class="telemetry-grid" aria-label="Measured Shopify Functions engineering metrics">
+          <div class="telemetry-card">
+            <div class="telemetry-value">8.7 KB</div>
+            <div class="telemetry-label">Compiled Wasm Discount Function<br /><span class="inline-code code-func">cart.<wbr>lines.<wbr>discounts.<wbr>generate.<wbr>run</span></div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-value">855,519 / 11M</div>
+            <div class="telemetry-label">Measured Shopify Cloud instructions (&lt;8% of execution ceiling)</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-value">896 ms</div>
+            <div class="telemetry-label">Live native checkout repricing (30% &rarr; 10% fallback, zero block)</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-value">HMAC + Edge</div>
+            <div class="telemetry-label">Idempotent <span class="inline-code">orders/create</span> webhook &rarr; Shop Metafield hashes</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Case Study #1: SubGuard -->
+    <section id="subguard" class="section">
+      <div class="container">
+        <div class="eyebrow">Case Study 01 &middot; Live Verified Shopify CLI App</div>
+        <h2 class="section-title">SubGuard: Native Subscription Promo Anti-Abuse Gate</h2>
+        <p class="section-desc">
+          Subscription DTC brands offering aggressive first-order discounts (e.g., 30% off) routinely lose margin to repeat buyers creating Gmail dot/plus aliases. SubGuard enforces repeat-buyer pricing natively inside Shopify Checkout via a WebAssembly Discount Function backed by an idempotent webhook registry &mdash; without breaking conversion or conflicting with existing subscription apps.
+        </p>
+
+        <div class="media-showcase">
+          <div class="media-card">
+            <div class="media-head">
+              <span class="media-badge">45s LIVE STOREFRONT &amp; CHECKOUT WALKTHROUGH</span>
+              <span class="media-sub">1080p &middot; YouTube</span>
+            </div>
+            <div class="video-wrap" id="yt-slot">
+              <button
+                type="button"
+                class="yt-facade"
+                id="yt-facade"
+                aria-label="Play 45-second live Shopify Functions checkout walkthrough on YouTube">
+                <img
+                  class="yt-facade-poster"
+                  src="./assets/frame-2-checkout-30.png"
+                  alt="Preview frame of 45-second live Shopify Functions native checkout walkthrough"
+                />
+                <span class="yt-facade-overlay">
+                  <span class="yt-play-btn">
+                    <span class="yt-play-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M3 2.2L10 6L3 9.8V2.2Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <span>Play 45s Live Demo</span>
+                  </span>
+                  <span class="yt-meta-chip">YOUTUBE UNLISTED &middot; 1080p &middot; CAPTIONS INCLUDED</span>
+                </span>
+              </button>
+            </div>
+            <div class="media-foot">
+              <span>End-to-end PDP &rarr; Cart &rarr; Native Checkout (30% &rarr; 10%) &rarr; Polaris Audit Log</span>
+              <a href="https://youtu.be/DHrL_wj36Is" target="_blank" rel="noopener">Open on YouTube &nearr;</a>
+            </div>
+          </div>
+
+          <div class="media-card">
+            <div class="media-head">
+              <span class="media-badge">NATIVE CHECKOUT REPRICING LOOP</span>
+              <span class="media-sub">14.3s &middot; 896ms drop</span>
+            </div>
+            <div class="gif-wrap">
+              <img
+                src="./assets/subguard-checkout-drop-15s.gif"
+                alt="Live Shopify Checkout dropping subscription discount from 30 percent off to 10 percent off in under one second when an alias email is entered"
+              />
+            </div>
+            <div class="media-foot">
+              <span>Alias detected via Edge Metafield hash &mdash; smooth 30% &rarr; 10% repricing without blocking checkout</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="facts-grid">
+          <div class="fact-card">
+            <div class="fact-tag">Shopify Functions &middot; WebAssembly</div>
+            <h3>Unified Discount Function (&lt;8% Instruction Budget)</h3>
+            <p>
+              Targets <span class="inline-code">cart.lines.discounts.generate.run</span>, compiling to an <strong>8.7 KB</strong> Wasm binary. Measured at <strong>855,519 / 11,000,000</strong> instructions in Shopify Cloud <span class="inline-code">FUNCTION_RUN</span> logs with structured PII-free STDERR telemetry.
+            </p>
+          </div>
+
+          <div class="fact-card">
+            <div class="fact-tag">Native Subscriptions &middot; Zero Conflict</div>
+            <h3>Layered Cleanly on Native Selling Plans</h3>
+            <p>
+              Runs on top of native Shopify Selling Plans (<strong>0% base plan discount</strong>, <span class="inline-code">guardAllLines: false</span>), scoping logic strictly to subscription lines with zero conflict alongside Shopify Subscriptions, Recharge, Skio, or Loop.
+            </p>
+          </div>
+
+          <div class="fact-card">
+            <div class="fact-tag">Checkout Pricing Logic &middot; Live Verified</div>
+            <h3>30% First-Order &rarr; 10% Fallback + 15% VIP Tier</h3>
+            <p>
+              Verified live on Shopify Checkout: canonicalizes Gmail dot/plus aliases and normalized delivery addresses to step repeat buyers from <strong>30% &rarr; 10% in 896ms</strong> without error modals, while honoring a <strong>15% VIP tag tier</strong> for loyal subscribers.
+            </p>
+          </div>
+
+          <div class="fact-card">
+            <div class="fact-tag">Backend &amp; Privacy &middot; Verified Orders #1001 &amp; #1002</div>
+            <h3>Idempotent HMAC Webhook &rarr; Edge Metafields</h3>
+            <p>
+              HMAC-verified <span class="inline-code">orders/create</span> webhook deduplicates deliveries in Prisma/SQLite, computes non-reversible canonical email &amp; address hashes, and syncs them into Shop Edge Metafields &mdash; verified end-to-end across live test orders <strong>#1001</strong> and <strong>#1002</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="honesty-note" role="note">
+          <strong>Verification &amp; Honesty Note:</strong> All runtime measurements above (8.7 KB Wasm, 855,519 instructions, 896ms live checkout repricing, real HMAC webhook ingestion for orders #1001 &amp; #1002) were captured on a live Shopify Plus development storefront (<em>Alder &amp; Roast Coffee</em>). Any projected margin-saved figures displayed inside the embedded admin view are explicitly labeled <strong>Estimated</strong> &mdash; no fabricated client counts or commercial ROI claims.
+        </div>
+
+        <h3 class="gallery-title">Sanitized End-to-End Verification Captures (Click any image to enlarge)</h3>
+
+        <div class="proof-compare">
+          <figure class="proof-card">
+            <div class="proof-img-box" data-lightbox="./assets/frame-2-checkout-30.png" data-caption="Native Checkout — New Buyer (30% First-Order Subscription Discount)">
+              <img src="./assets/frame-2-checkout-30.png" alt="Shopify native checkout showing 30 percent first-order subscription discount applied" />
+            </div>
+            <figcaption>
+              <strong><span class="pill-inline pill-green">30% OFF</span>State A: Verified First-Order Buyer</strong>
+              Native Checkout applies 30% subscription welcome discount ($32.00 &rarr; $22.40) automatically on the active Selling Plan line.
+            </figcaption>
+          </figure>
+
+          <figure class="proof-card">
+            <div class="proof-img-box" data-lightbox="./assets/frame-3-checkout-10.png" data-caption="Native Checkout — Gmail Alias Detected (Smooth 10% Fallback in 896ms)">
+              <img src="./assets/frame-3-checkout-10.png" alt="Shopify native checkout smoothly dropping discount from 30 percent to 10 percent after alias detection" />
+            </div>
+            <figcaption>
+              <strong><span class="pill-inline pill-amber">10% FALLBACK</span>State B: Gmail Dot/Plus Alias Caught</strong>
+              Canonical hash matches prior order; checkout reprices to 10% off ($28.80) in 896ms with zero error banners or blocked orders.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="proof-trio">
+          <figure class="proof-card">
+            <div class="proof-img-box" data-lightbox="./assets/01-pdp-subscribe-box.png" data-caption="Theme App Extension — PDP Native Selling Plan Selector">
+              <img src="./assets/01-pdp-subscribe-box.png" alt="Product detail page showing SubGuard Subscribe Box Theme App Extension with 30 and 60 day delivery intervals" />
+            </div>
+            <figcaption>
+              <strong>PDP Theme App Extension</strong>
+              Native 30/60-day Selling Plan selector positioned cleanly under title &amp; price in Dawn OS 2.0.
+            </figcaption>
+          </figure>
+
+          <figure class="proof-card">
+            <div class="proof-img-box" data-lightbox="./assets/02-cart-page-upgrade.png" data-caption="Theme App Extension — Cart Page 1-Click Subscription Upgrade">
+              <img src="./assets/02-cart-page-upgrade.png" alt="Cart page showing 1-click upgrade to native subscription selling plan" />
+            </div>
+            <figcaption>
+              <strong>Cart Page Upgrade Block</strong>
+              1-click switch on <span class="inline-code">/cart</span> binds directly to native <span class="inline-code">selling_plan</span> IDs via Cart AJAX API.
+            </figcaption>
+          </figure>
+
+          <figure class="proof-card">
+            <div class="proof-img-box" data-lightbox="./assets/frame-4-admin-audit.png" data-caption="Embedded Polaris Admin UI — Webhook Hash Registry &amp; Estimated Audit Log">
+              <img src="./assets/frame-4-admin-audit.png" alt="Embedded Shopify Polaris admin interface showing verified webhook order hashes and Estimated audit metrics" />
+            </div>
+            <figcaption>
+              <strong>Embedded Polaris Admin &amp; Audit</strong>
+              Real-time <span class="inline-code">orders/create</span> hash registry synced to Edge Metafields; savings explicitly labeled <em>Estimated</em>.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Case Study #2: VeriFlow -->
+    <section id="veriflow" class="section section-alt">
+      <div class="container">
+        <div class="eyebrow">Case Study 02 &middot; Live Reference &amp; Open Source</div>
+        <h2 class="section-title">VeriFlow: E-Commerce Support &amp; Refund Policy Guardrails</h2>
+        <p class="section-desc">
+          DTC merchants automating post-purchase support (WISMO, warranty replacements, refund requests) cannot let an LLM call Shopify refund APIs unchecked. VeriFlow enforces deterministic policy gates between live order lookups and every write action.
+        </p>
+
+        <div class="veriflow-card">
+          <div>
+            <h3>Deterministic Verifier Gates for Shopify &amp; Helpdesk Ops</h3>
+            <p>
+              Built for high-volume DTC merchant operations where standard chatbots hallucinate return windows or promise unauthorized refunds. Incoming tickets are parsed into strict JSON schemas, cross-checked against live order/carrier status, and validated by an independent rule engine (refund cap, SKU eligibility, idempotency key) before queuing 1-click operator approval.
+            </p>
+            <div class="veriflow-actions">
+              <a class="btn btn-primary" href="https://veriflow-agent-demo.vercel.app" target="_blank" rel="noopener">Open VeriFlow Live Demo &nearr;</a>
+              <a class="btn btn-secondary" href="https://github.com/stevechen2320gd/veriflow-agent-demo" target="_blank" rel="noopener">Inspect GitHub Source &nearr;</a>
+            </div>
+          </div>
+
+          <div class="gate-box" aria-label="Example deterministic refund policy gate trace">
+            <div class="gate-box-head">
+              <span>POLICY GATE TRACE</span>
+              <span>DETERMINISTIC</span>
+            </div>
+<pre>{
+  "channel": "shopify_post_purchase",
+  "intent": "refund_or_replace",
+  "order_lookup": "VERIFIED",
+  "refund_ceiling": "&lt;= $150.00",
+  "idempotency_key": "ord_1002_ref_v1",
+  "verifier_gate": "PASS",
+  "write_action": "QUEUE_1CLICK_APPROVAL"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities & Delivery Standards -->
+    <section id="capabilities" class="section">
+      <div class="container">
+        <div class="eyebrow">Scope &amp; Execution</div>
+        <h2 class="section-title">Core Shopify Capabilities &amp; Agency Delivery Standards</h2>
+        <p class="section-desc">
+          Focused strictly on the engineering layers where design, CRO, and retention teams need senior backend depth without hiring full-time headcount.
+        </p>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-num">01 / FUNCTIONS &amp; CHECKOUT</div>
+            <h3>Shopify Functions &amp; Checkout Extensibility</h3>
+            <p>
+              Discount, Cart &amp; Checkout Validation, and Delivery Customization Functions compiled cleanly to Wasm within Shopify's instruction limits, plus Checkout UI Extensions and custom promo guardrails.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-num">02 / SUBSCRIPTIONS &amp; RETENTION</div>
+            <h3>Subscription &amp; Retention Engineering</h3>
+            <p>
+              Native Shopify Subscriptions, Recharge, Skio, and Loop integrations, paired with Dawn / OS 2.0 Theme App Extensions (PDP subscribe boxes, cart-page upgrades, zero-conflict Selling Plan flows).
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-num">03 / APIS &amp; DATA PIPELINES</div>
+            <h3>Admin GraphQL API, Webhooks &amp; Syncs</h3>
+            <p>
+              Idempotent HMAC-verified webhook consumers, Shop/Customer Metafield edge syncs, custom React Router / Node / TypeScript private apps, and reliable ERP, 3PL, Klaviyo, and Helpdesk bridges.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-num">04 / WHITE-LABEL STANDARDS</div>
+            <h3>Agency White-Label Delivery Standards</h3>
+            <p>
+              100% duplicate-theme and staging verification before touching live storefronts, clean Git PRs with technical handoff notes, NDA-friendly white-label execution, available for fixed-scope sprints or overflow bench.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="contact-card">
+          <div>
+            <h2>Need senior Shopify backend capacity on a sprint or overflow ticket?</h2>
+            <p>
+              Send 3&ndash;4 lines on the merchant stack, Function/API requirement, and target timeline. I reply within 12 hours with a plain technical plan and fixed scope &mdash; zero sales fluff.
+            </p>
+          </div>
+
+          <div class="contact-right">
+            <div class="email-bar">
+              <code id="email-text">stevechen2320gd@gmail.com</code>
+              <button type="button" class="btn-copy" id="copy-btn">Copy</button>
+            </div>
+            <div class="contact-btn-row">
+              <a class="btn btn-light btn-lg" href="mailto:stevechen2320gd@gmail.com?subject=Shopify%20Engineering%20Scope%20%E2%80%94%20Fixed%20Sprint%20%2F%20Overflow">Email Scope</a>
+              <a class="btn btn-dark-outline btn-lg" href="../Feng_Chen_AI_Engineer_Resume.pdf" target="_blank" rel="noopener">Resume PDF</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="credibility-line">
+        Former IBM Silicon Valley Product Owner &middot; $2M+/mo cross-border GMV operations (NinjaVan) &middot; $140M+ DTC brand AI &amp; automation lead &middot; US CS + MBA
+      </p>
+      <div class="footer-bottom">
+        <span>Feng Chen &middot; Shopify Functions, Checkout &amp; Backend Engineering</span>
+        <div class="footer-links">
+          <a href="https://youtu.be/DHrL_wj36Is" target="_blank" rel="noopener">SubGuard Demo</a>
+          <a href="https://veriflow-agent-demo.vercel.app" target="_blank" rel="noopener">VeriFlow Demo</a>
+          <a href="https://github.com/stevechen2320gd/veriflow-agent-demo" target="_blank" rel="noopener">GitHub</a>
+          <a href="../Feng_Chen_AI_Engineer_Resume.pdf" target="_blank" rel="noopener">Resume PDF</a>
+          <a href="../">AI Portfolio</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightweight Image Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged verification screenshot">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption">Screenshot</span>
+        <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
+      </div>
+      <img id="lightbox-img" alt="" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ytFacade = document.getElementById("yt-facade");
+      var ytSlot = document.getElementById("yt-slot");
+      if (ytFacade && ytSlot) {
+        ytFacade.addEventListener("click", function () {
+          var iframe = document.createElement("iframe");
+          iframe.src = "https://www.youtube.com/embed/DHrL_wj36Is?autoplay=1&rel=0";
+          iframe.title = "Shopify Functions Demo: Native Checkout Anti-Abuse Gate (45s)";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          iframe.allowFullscreen = true;
+          ytSlot.innerHTML = "";
+          ytSlot.appendChild(iframe);
+        });
+      }
+
+      var copyBtn = document.getElementById("copy-btn");
+      var emailText = document.getElementById("email-text");
+      if (copyBtn && emailText) {
+        copyBtn.addEventListener("click", function () {
+          var addr = emailText.textContent.trim();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(addr).then(function () {
+              copyBtn.textContent = "Copied";
+              setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
+            }).catch(function () {});
+          }
+        });
+      }
+
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightbox-img");
+      var lbCap = document.getElementById("lightbox-caption");
+      var lbClose = document.getElementById("lightbox-close");
+
+      function closeLb() {
+        lb.classList.remove("open");
+        lbImg.removeAttribute("src");
+      }
+
+      document.querySelectorAll("[data-lightbox]").forEach(function (box) {
+        box.addEventListener("click", function () {
+          lbImg.src = box.getAttribute("data-lightbox");
+          lbImg.alt = box.getAttribute("data-caption") || "";
+          lbCap.textContent = box.getAttribute("data-caption") || "Verification Screenshot";
+          lb.classList.add("open");
+        });
+      });
+
+      if (lbClose) lbClose.addEventListener("click", closeLb);
+      if (lb) {
+        lb.addEventListener("click", function (e) {
+          if (e.target === lb) closeLb();
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && lb && lb.classList.contains("open")) closeLb();
+      });
+    })();
+  </script>
+</body>
+</html>
